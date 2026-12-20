@@ -1,0 +1,20 @@
+# Worker «zaramapa-estado-cron» (cuenta ZaraMapa): lanza cada 5 min el workflow «Comprobar estado» de este repositorio.
+# El «schedule» de GitHub se retrasa o se salta ejecuciones; un Cron Trigger de Cloudflare no.
+# Lo publica .github/workflows/worker.yml en cada push a main que toque workers/.
+name = "zaramapa-estado-cron"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+account_id = "ef4b6d9ea4a44caaddd1f40c43fc492e"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+REPO = "TechECS/zaramapa-estado"
+RAMA = "main"
+WORKFLOW = "comprobar.yml"
+
+[observability]
+enabled = true

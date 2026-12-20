@@ -13,7 +13,8 @@ La contingencia en sí vive en [TechECS/ZaraMapa](https://github.com/TechECS/Zar
 ## Cómo funciona
 | Pieza | Qué hace |
 |---|---|
-| `.github/workflows/comprobar.yml` | Cada 5 min (y a mano con *Run workflow*) ejecuta `scripts/comprobar.mjs` y guarda el resultado en la rama `datos` |
+| `workers/cron/` | Worker de Cloudflare `zaramapa-estado-cron` (cuenta ZaraMapa): un *Cron Trigger* cada 5 min que lanza `comprobar.yml`. Ver «Reloj» |
+| `.github/workflows/comprobar.yml` | Lanzado por el Worker (o a mano con *Run workflow*), ejecuta `scripts/comprobar.mjs` y guarda el resultado en la rama `datos` |
 | `scripts/comprobar.mjs` | Para cada web: DNS (CNAME e IP), petición HTTPS (código, tiempo, cabeceras y `<meta name="zm-plataforma">`). Para cada espejo: si sirve la copia de ZaraMapa o si Netlify lo ha pausado («Site not available», créditos agotados). Lee las IP bloqueadas de [hayahora.futbol](https://hayahora.futbol) |
 | `scripts/reglas.mjs` | Las reglas, sin red. Tests: `node --test scripts/reglas.test.mjs` |
 | Rama `datos` | `estado.json` (última comprobación), `historial/AAAA-MM.json` (una entrada por comprobación), `eventos.json` (solo los cambios). Es un único commit que se reemplaza en cada ejecución: el historial está en los archivos |
@@ -39,9 +40,17 @@ Cada alerta activa (web caída o con error, web en CONTINGENCIA, espejo sin cré
 ### «Desde tu conexión»
 Además, el panel comprueba en directo desde el navegador de quien lo mira: pregunta a `cloudflare-dns.com` (o `dns.google`) a dónde apunta cada dominio y si su conexión consigue abrir la web. El monitor de Actions corre fuera de España y no ve los bloqueos de los operadores; esto sí, si se abre desde una conexión española.
 
-## Límites
-- El `schedule` de GitHub puede retrasarse o saltarse ejecuciones (ya pasó en ZaraMapa, por eso allí existe el Worker `zaramapa-cron`). Si hace falta más regularidad, ese Worker puede lanzar también `comprobar.yml` de este repositorio.
-- GitHub desactiva los `schedule` de un repositorio público tras 60 días sin actividad: si pasa, se reactiva en *Actions*.
+## Reloj: Worker `zaramapa-estado-cron`
+El `schedule` de GitHub se retrasa o se salta ejecuciones (en ZaraMapa llegó a pasar 30 min sin ejecutarse), así que aquí no se usa.
+El reloj es un Worker propio, separado del `zaramapa-cron` de ZaraMapa, que cada 5 min llama a la API de GitHub para lanzar `comprobar.yml` en `main`.
+Lo publica `.github/workflows/worker.yml` en cada push a `main` que toque `workers/` (o a mano con *Run workflow*). Tests: `node --test workers/cron/index.test.mjs`.
+
+| Secreto del repositorio | Qué es |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Token de Cloudflare con *Account → Workers Scripts → Edit* en la cuenta ZaraMapa |
+| `CRON_GITHUB_TOKEN` | Token fine-grained de GitHub, solo `TechECS/zaramapa-estado`, **Actions: Read and write** y nada más. El workflow lo guarda en el Worker como `GITHUB_TOKEN`. Caduca como máximo al año: apunta la fecha |
+
+Si el Worker deja de lanzar el monitor, el panel lo dice arriba («el monitor lleva un rato sin datos nuevos»). Registros: Cloudflare → Workers → `zaramapa-estado-cron` → Logs.
 
 ## Probar en local
 ```sh

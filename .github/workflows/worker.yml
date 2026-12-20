@@ -1,0 +1,42 @@
+name: Publicar Worker
+
+# Publica el Worker zaramapa-estado-cron (workers/cron/) en la cuenta ZaraMapa de Cloudflare y le guarda el token de GitHub.
+# Secretos: CLOUDFLARE_API_TOKEN (Account → Workers Scripts → Edit) y CRON_GITHUB_TOKEN (fine-grained, este repositorio,
+# Actions: Read and write). Ver README, «Reloj: Worker zaramapa-estado-cron».
+on:
+  push:
+    branches: [main]
+    paths: ["workers/**", ".github/workflows/worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test workers/cron/index.test.mjs
+      - name: Comprobar secretos
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CRON_GITHUB_TOKEN: ${{ secrets.CRON_GITHUB_TOKEN }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Falta el secreto CLOUDFLARE_API_TOKEN"; exit 1; }
+          [ -n "$CRON_GITHUB_TOKEN" ] || { echo "::error::Falta el secreto CRON_GITHUB_TOKEN"; exit 1; }
+      - name: Publicar
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: workers/cron
+          command: deploy
+      - name: Guardar el token de GitHub en el Worker
+        env:
+          CRON_GITHUB_TOKEN: ${{ secrets.CRON_GITHUB_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        working-directory: workers/cron
+        run: printf '%s' "$CRON_GITHUB_TOKEN" | npx --yes wrangler@4 secret put GITHUB_TOKEN

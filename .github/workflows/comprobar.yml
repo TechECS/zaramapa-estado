@@ -1,12 +1,9 @@
 name: Comprobar estado
 
-# Cada 5 minutos comprueba www.zaramapa.es y zgz.techecs.eu y guarda el resultado en la rama «datos»,
+# Comprueba www.zaramapa.es, zgz.techecs.eu y sus espejos de Netlify y guarda el resultado en la rama «datos»,
 # que es de donde lee el panel (site/). Ver README.
-# El «schedule» de GitHub puede retrasarse o saltarse ejecuciones; para más regularidad se puede lanzar
-# también desde el Worker zaramapa-cron de TechECS/ZaraMapa (workflow_dispatch de este archivo).
+# No usa «schedule» de GitHub (se retrasa o se salta): lo lanza cada 5 min el Worker zaramapa-estado-cron (workers/cron/).
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
