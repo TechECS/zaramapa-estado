@@ -66,7 +66,8 @@
         <dl class="datos">
           <dt>Servida desde</dt><dd>${PLATAFORMAS[e.plataforma] || esc(e.plataforma)}</dd>
           <dt>Respuesta</dt><dd>${e.http.codigo ? `HTTP ${e.http.codigo} en ${e.http.ms} ms` : `sin respuesta (${esc(e.http.error || "—")})`}</dd>
-          ${e.ipsBloqueadas?.length ? `<dt>Bloqueo</dt><dd>${e.ipsBloqueadas.length === 1 ? "1 IP propia bloqueada" : `${e.ipsBloqueadas.length} IP propias bloqueadas`}</dd>` : ""}
+          <dt>IP</dt><dd>${esc(e.dns.ips.join(", ") || "sin respuesta")}</dd>
+          ${e.ipsBloqueadas?.length ? `<dt>IP bloqueadas</dt><dd>${esc(e.ipsBloqueadas.join(", "))}</dd>` : ""}
         </dl>
       </article>`).join("");
 
@@ -238,7 +239,7 @@
       el.style.setProperty("--color-estado", est(estado).color);
       el.querySelector(".cifra-pie").outerHTML = `${pastilla(estado)}<dl class="datos">
         <dt>Tu navegador</dt><dd>${red.ok ? `la abre (${red.ms} ms)` : "no consigue abrirla"}</dd>
-        ${dns ? "" : `<dt>DNS</dt><dd>no se pudo consultar</dd>`}
+        <dt>IP ahora</dt><dd>${dns ? esc(ips.join(", ") || "sin respuesta") : "no se pudo consultar"}</dd>
         <dt>Servida desde</dt><dd>${PLATAFORMAS[plataforma]}</dd></dl>`;
     }));
   }
