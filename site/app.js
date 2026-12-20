@@ -168,7 +168,7 @@
     const vals = ts.map(tr => { const v = tr.puntos.map(p => p.cf).filter(Number.isFinite); return v.length ? Math.max(...v) : null; });
     const max = Math.max(5, ...vals.filter(v => v != null));
     if (vals.every(v => v == null)) { cont.innerHTML = '<p class="vacio">Sin datos en este periodo.</p>'; return; }
-    const n = ts.length, W = 1000, H = 120, techo = Math.ceil(max / 5) * 5;
+    const n = ts.length, W = 1000, H = 120, techo = Math.max(20, Math.ceil(max / 10) * 10);
     const y = v => H - (v / techo) * H;
     const ancho = W / n;
     const barras = vals.map((v, i) => v ? `<rect x="${(i * ancho + ancho * 0.1).toFixed(2)}" y="${y(v).toFixed(1)}" width="${Math.max(1, ancho * 0.8).toFixed(2)}" height="${(H - y(v)).toFixed(1)}" rx="${Math.min(2, ancho * 0.4).toFixed(1)}" fill="var(--naranja)"/>` : "").join("");
