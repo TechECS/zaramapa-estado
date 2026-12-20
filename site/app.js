@@ -61,7 +61,7 @@
 
     $("#entornos").innerHTML = Object.entries(estado.entornos).map(([clave, e]) => `
       <article class="tarjeta" style="--color-estado:${est(e.estado).color}">
-        <div class="tarjeta-cabeza"><span class="tarjeta-entorno">${ENTORNOS[clave] || esc(clave)}</span></div>
+        <div class="tarjeta-cabeza"><span class="tarjeta-entorno">${ENTORNOS[clave] || esc(clave)}</span>${clave === "produccion" ? `<a class="tarjeta-host" href="https://${esc(e.nombre)}">${esc(e.nombre)}</a>` : ""}</div>
         ${pastilla(e.estado, true)}
         <dl class="datos">
           <dt>Servida desde</dt><dd>${PLATAFORMAS[e.plataforma] || esc(e.plataforma)}</dd>
@@ -107,7 +107,7 @@
   // ---------- Historial ----------
   let historial = [], eventos = [], rangoH = 24;
   const FILAS = [
-    { k: "p", nombre: "Producción" },
+    { k: "p", nombre: "Producción", sub: "www.zaramapa.es" },
     { k: "d", nombre: "Pruebas" },
     { k: "np", nombre: "Espejo producción" },
     { k: "nd", nombre: "Espejo pruebas" }
@@ -143,7 +143,7 @@
         const s = peorEstado(tr.puntos, f.k);
         return `<rect x="${i}" y="0" width="0.86" height="1" fill="${est(s).color}" data-i="${i}" data-s="${s}"/>`;
       }).join("");
-      return `<div class="franja-fila"><div class="franja-nombre">${f.nombre}</div>
+      return `<div class="franja-fila"><div class="franja-nombre">${f.nombre}${f.sub ? `<small>${f.sub}</small>` : ""}</div>
         <svg class="franja" data-fila="${f.k}" viewBox="0 0 ${n} 1" preserveAspectRatio="none" role="img" aria-label="Estado de ${f.nombre}">${rects}</svg></div>`;
     }).join("") + `<p class="eje"><span>${hora(ts[0].ini)}</span><span>ahora</span></p>`;
 
@@ -227,7 +227,7 @@
   }
   async function directo() {
     const objetivos = [["produccion", "www.zaramapa.es"], ["pruebas", "zgz.techecs.eu"]];
-    $("#directo").innerHTML = objetivos.map(([c, n]) => `<article class="tarjeta" id="dir-${c}"><div class="tarjeta-cabeza"><span class="tarjeta-entorno">${ENTORNOS[c]}</span></div><p class="cifra-pie">Comprobando…</p></article>`).join("");
+    $("#directo").innerHTML = objetivos.map(([c, n]) => `<article class="tarjeta" id="dir-${c}"><div class="tarjeta-cabeza"><span class="tarjeta-entorno">${ENTORNOS[c]}</span>${c === "produccion" ? `<a class="tarjeta-host" href="https://${n}">${n}</a>` : ""}</div><p class="cifra-pie">Comprobando…</p></article>`).join("");
     await Promise.all(objetivos.map(async ([c, n]) => {
       const [dns, red] = await Promise.all([dohA(n), alcanzable(n)]);
       const resp = dns?.Answer || [];
