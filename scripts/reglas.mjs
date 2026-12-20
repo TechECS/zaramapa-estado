@@ -32,14 +32,22 @@ export function plataformaDe(dns, http) {
   return "desconocida";
 }
 
+// Mismo umbral que la contingencia (deteccion.mjs): con 5 o más IP de Cloudflare bloqueadas se considera que hay bloqueo.
+export const UMBRAL_BLOQUEO = 5;
+
 /**
  * Estado que se muestra: normal (Cloudflare y responde), contingencia (Netlify y responde),
+ * bloqueado (sigue en Cloudflare durante un bloqueo: responde desde fuera de España, pero en España probablemente no carga),
  * degradado (responde con error HTTP) o caida (no responde).
+ * El monitor corre fuera de España, así que un 200 desde Cloudflare no prueba que la web cargue en España.
+ * @param bloqueo {cloudflare: nº de IP de Cloudflare bloqueadas, propias: IP del dominio que están en la lista}
  */
-export function estadoDe(plataforma, http) {
+export function estadoDe(plataforma, http, bloqueo = {}) {
   if (!http || !http.codigo) return "caida";
   if (http.codigo >= 400) return "degradado";
-  return plataforma === "netlify" ? "contingencia" : "normal";
+  if (plataforma === "netlify") return "contingencia";
+  if (plataforma === "cloudflare" && ((bloqueo.propias || 0) > 0 || (bloqueo.cloudflare || 0) >= UMBRAL_BLOQUEO)) return "bloqueado";
+  return "normal";
 }
 
 /**
@@ -61,6 +69,7 @@ export function alertasDe(estado) {
     const quien = `${e.nombre} (${NOMBRE_ENTORNO[clave] || clave})`;
     if (e.estado === "caida") alertas.push({ titulo: `Caída: ${quien}`, detalle: `No responde (${e.http.error || "sin respuesta"}).` });
     if (e.estado === "degradado") alertas.push({ titulo: `Error HTTP: ${quien}`, detalle: `Responde con HTTP ${e.http.codigo}.` });
+    if (e.estado === "bloqueado") alertas.push({ titulo: `Bloqueo: ${quien} sigue en Cloudflare`, detalle: `${estado.bloqueos?.cloudflare ?? "?"} IP de Cloudflare bloqueadas según hayahora.futbol y la web no ha pasado a Netlify: en España probablemente no carga. ¿Está activada en CONTINGENCIA_ENTORNOS?` });
     if (e.estado === "contingencia") alertas.push({ titulo: `CONTINGENCIA: ${quien} se sirve desde Netlify`, detalle: `Cloudflare bloqueado: ${estado.bloqueos?.cloudflare ?? "?"} IP de Cloudflare bloqueadas según hayahora.futbol.` });
   }
   for (const [clave, e] of Object.entries(estado.espejos || {})) {

@@ -27,6 +27,16 @@ test("estado", () => {
   assert.equal(estadoDe("netlify", { codigo: 0 }), "caida");
 });
 
+test("bloqueo activo: sigue en Cloudflare con 5 o más IP de Cloudflare bloqueadas o con las suyas en la lista", () => {
+  assert.equal(estadoDe("cloudflare", { codigo: 200 }, { cloudflare: 260, propias: 0 }), "bloqueado");
+  assert.equal(estadoDe("cloudflare", { codigo: 200 }, { cloudflare: 2, propias: 1 }), "bloqueado");
+  assert.equal(estadoDe("cloudflare", { codigo: 200 }, { cloudflare: 4, propias: 0 }), "normal");
+  assert.equal(estadoDe("netlify", { codigo: 200 }, { cloudflare: 260, propias: 2 }), "contingencia");
+  assert.equal(estadoDe("cloudflare", { codigo: 200 }), "normal");
+  const a = alertasDe({ entornos: { produccion: { nombre: "www.zaramapa.es", estado: "bloqueado", http: { codigo: 200 } } }, bloqueos: { cloudflare: 260 } });
+  assert.equal(a[0].titulo, "Bloqueo: www.zaramapa.es (producción) sigue en Cloudflare");
+});
+
 test("lista de hayahora.futbol", () => {
   assert.deepEqual(leerBloqueadas("1.2.3.4\n1.2.3.4\nbasura\n104.21.1.1"), ["1.2.3.4", "104.21.1.1"]);
 });
