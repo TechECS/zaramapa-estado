@@ -70,8 +70,8 @@ const entornos = {};
 for (const e of ENTORNOS) {
   const [d, h] = await Promise.all([dns(e.nombre), http(e.nombre)]);
   const plataforma = plataformaDe(d, h);
-  const estado = estadoDe(plataforma, h);
   const ipsBloqueadas = bl.ok ? d.ips.filter(ip => bl.ips.includes(ip)) : [];
+  const estado = estadoDe(plataforma, h, bl.ok ? { cloudflare: bl.cloudflare, propias: ipsBloqueadas.length } : {});
   entornos[e.clave] = { nombre: e.nombre, estado, plataforma, dns: d, http: h, ipsBloqueadas };
   console.log(`${e.nombre}: ${estado} (${plataforma}) · HTTP ${h.codigo} en ${h.ms} ms · DNS ${d.cname || d.ips.join(", ")}`);
 }

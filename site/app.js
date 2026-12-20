@@ -22,6 +22,7 @@
   const ESTADOS = {
     normal:         { texto: "Normal",        icono: "check", color: "var(--cielo)",    peso: 1 },
     contingencia:   { texto: "CONTINGENCIA",  icono: "bolt",  color: "var(--amarillo)", peso: 2 },
+    bloqueado:      { texto: "Bloqueo activo", icono: "warn", color: "var(--naranja)",  peso: 2.5, oscuro: true },
     degradado:      { texto: "Error HTTP",    icono: "warn",  color: "var(--naranja)",  peso: 3, oscuro: true },
     caida:          { texto: "Caída",         icono: "close", color: "var(--naranja)",  peso: 4, oscuro: true },
     ok:             { texto: "Funciona",      icono: "check", color: "var(--cielo)",    peso: 1 },
@@ -90,6 +91,7 @@
     const avisos = [];
     for (const [clave, e] of Object.entries(estado.entornos)) {
       if (e.estado === "caida" || e.estado === "degradado") avisos.push({ grave: true, texto: `${ENTORNOS[clave]}: ${est(e.estado).texto.toLowerCase()}` });
+      if (e.estado === "bloqueado") avisos.push({ grave: true, texto: `${ENTORNOS[clave]}: bloqueo activo y sigue en Cloudflare (en España probablemente no carga)` });
       if (e.estado === "contingencia") avisos.push({ grave: false, texto: `${ENTORNOS[clave]} en CONTINGENCIA: se sirve desde Netlify` });
     }
     for (const [clave, e] of Object.entries(estado.espejos || {})) {
@@ -135,7 +137,7 @@
   function pintarHistorial() {
     const ts = tramos();
     const n = ts.length;
-    $("#leyenda").innerHTML = ["normal", "contingencia", "caida", "desconocido"].map(k =>
+    $("#leyenda").innerHTML = ["normal", "contingencia", "bloqueado", "caida", "desconocido"].map(k =>
       `<span><i style="background:${est(k).color}"></i>${k === "caida" ? "Caída, error o espejo sin servicio" : k === "normal" ? "Normal / espejo funciona" : est(k).texto}</span>`).join("");
 
     $("#franjas").innerHTML = FILAS.map(f => {

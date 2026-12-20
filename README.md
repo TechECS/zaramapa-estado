@@ -25,6 +25,7 @@ La contingencia en sí vive en [TechECS/ZaraMapa](https://github.com/TechECS/Zar
 |---|---|
 | Normal | Se sirve desde Cloudflare Pages y responde |
 | CONTINGENCIA | Se sirve desde Netlify (el CNAME apunta a `*.netlify.app` o la web lleva `zm-plataforma=netlify`) y responde |
+| Bloqueo activo | Sigue en Cloudflare con 5 o más IP de Cloudflare bloqueadas (o con las suyas en la lista de hayahora.futbol). El monitor corre fuera de España y ve un 200, pero en España probablemente no carga: suele ser una web sin activar en `CONTINGENCIA_ENTORNOS` |
 | Error HTTP | Responde con 4xx o 5xx |
 | Caída | No responde |
 
@@ -35,7 +36,7 @@ La contingencia en sí vive en [TechECS/ZaraMapa](https://github.com/TechECS/Zar
 | No funciona | No responde, da error o no sirve la copia |
 
 ### Avisos
-Cada alerta activa (web caída o con error, web en CONTINGENCIA, espejo sin créditos o que no funciona) abre una issue con la etiqueta `alerta`, y se cierra sola cuando se resuelve. Para recibirlas en el correo o en la app de GitHub basta con seguir el repositorio (*Watch*).
+Cada alerta activa (web caída o con error, web en CONTINGENCIA, bloqueo activo sin pasar a Netlify, espejo sin créditos o que no funciona) abre una issue con la etiqueta `alerta`, y se cierra sola cuando se resuelve. Para recibirlas en el correo o en la app de GitHub basta con seguir el repositorio (*Watch*).
 
 ### «Desde tu conexión»
 Además, el panel comprueba en directo desde el navegador de quien lo mira: pregunta a `cloudflare-dns.com` (o `dns.google`) a dónde apunta cada dominio y si su conexión consigue abrir la web. El monitor de Actions corre fuera de España y no ve los bloqueos de los operadores; esto sí, si se abre desde una conexión española.
