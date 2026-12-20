@@ -61,13 +61,12 @@
 
     $("#entornos").innerHTML = Object.entries(estado.entornos).map(([clave, e]) => `
       <article class="tarjeta" style="--color-estado:${est(e.estado).color}">
-        <div class="tarjeta-cabeza"><span class="tarjeta-entorno">${ENTORNOS[clave] || esc(clave)}</span><a class="tarjeta-host" href="https://${esc(e.nombre)}">${esc(e.nombre)}</a></div>
+        <div class="tarjeta-cabeza"><span class="tarjeta-entorno">${ENTORNOS[clave] || esc(clave)}</span></div>
         ${pastilla(e.estado, true)}
         <dl class="datos">
           <dt>Servida desde</dt><dd>${PLATAFORMAS[e.plataforma] || esc(e.plataforma)}</dd>
           <dt>Respuesta</dt><dd>${e.http.codigo ? `HTTP ${e.http.codigo} en ${e.http.ms} ms` : `sin respuesta (${esc(e.http.error || "—")})`}</dd>
-          <dt>DNS</dt><dd>${esc(e.dns.cname || e.dns.ips.join(", ") || "sin respuesta")}</dd>
-          ${e.ipsBloqueadas?.length ? `<dt>IP bloqueadas</dt><dd>${esc(e.ipsBloqueadas.join(", "))}</dd>` : ""}
+          ${e.ipsBloqueadas?.length ? `<dt>Bloqueo</dt><dd>${e.ipsBloqueadas.length === 1 ? "1 IP propia bloqueada" : `${e.ipsBloqueadas.length} IP propias bloqueadas`}</dd>` : ""}
         </dl>
       </article>`).join("");
 
@@ -81,7 +80,7 @@
 
     $("#espejos").innerHTML = Object.entries(estado.espejos || {}).map(([clave, e]) => `
       <article class="tarjeta" style="--color-estado:${est(e.estado).color}">
-        <div class="tarjeta-cabeza"><span class="tarjeta-entorno">Espejo de ${(ENTORNOS[clave] || clave).toLowerCase()}</span><a class="tarjeta-host" href="https://${esc(e.nombre)}">${esc(e.nombre)}</a></div>
+        <div class="tarjeta-cabeza"><span class="tarjeta-entorno">Espejo de ${(ENTORNOS[clave] || clave).toLowerCase()}</span></div>
         ${pastilla(e.estado)}
         <dl class="datos"><dt>Respuesta</dt><dd>${e.http.codigo ? `HTTP ${e.http.codigo} en ${e.http.ms} ms` : `sin respuesta (${esc(e.http.error || "—")})`}</dd></dl>
       </article>`).join("");
@@ -89,11 +88,11 @@
     // Aviso arriba del todo: lo más grave primero.
     const avisos = [];
     for (const [clave, e] of Object.entries(estado.entornos)) {
-      if (e.estado === "caida" || e.estado === "degradado") avisos.push({ grave: true, texto: `${ENTORNOS[clave]} (${e.nombre}): ${est(e.estado).texto.toLowerCase()}` });
-      if (e.estado === "contingencia") avisos.push({ grave: false, texto: `${ENTORNOS[clave]} (${e.nombre}) en CONTINGENCIA: se sirve desde Netlify` });
+      if (e.estado === "caida" || e.estado === "degradado") avisos.push({ grave: true, texto: `${ENTORNOS[clave]}: ${est(e.estado).texto.toLowerCase()}` });
+      if (e.estado === "contingencia") avisos.push({ grave: false, texto: `${ENTORNOS[clave]} en CONTINGENCIA: se sirve desde Netlify` });
     }
     for (const [clave, e] of Object.entries(estado.espejos || {})) {
-      if (e.estado !== "ok") avisos.push({ grave: true, texto: `Espejo de ${ENTORNOS[clave].toLowerCase()} (${e.nombre}): ${est(e.estado).texto.toLowerCase()}` });
+      if (e.estado !== "ok") avisos.push({ grave: true, texto: `Espejo de ${ENTORNOS[clave].toLowerCase()}: ${est(e.estado).texto.toLowerCase()}` });
     }
     const caja = $("#aviso-global");
     caja.hidden = !avisos.length;
@@ -107,10 +106,10 @@
   // ---------- Historial ----------
   let historial = [], eventos = [], rangoH = 24;
   const FILAS = [
-    { k: "p", nombre: "Producción", sub: "www.zaramapa.es" },
-    { k: "d", nombre: "Pruebas", sub: "zgz.techecs.eu" },
-    { k: "np", nombre: "Espejo producción", sub: "zaramapa.netlify.app" },
-    { k: "nd", nombre: "Espejo pruebas", sub: "dev-zaramapa.netlify.app" }
+    { k: "p", nombre: "Producción" },
+    { k: "d", nombre: "Pruebas" },
+    { k: "np", nombre: "Espejo producción" },
+    { k: "nd", nombre: "Espejo pruebas" }
   ];
 
   function tramos() {
@@ -143,7 +142,7 @@
         const s = peorEstado(tr.puntos, f.k);
         return `<rect x="${i}" y="0" width="0.86" height="1" fill="${est(s).color}" data-i="${i}" data-s="${s}"/>`;
       }).join("");
-      return `<div class="franja-fila"><div class="franja-nombre">${f.nombre}<small>${f.sub}</small></div>
+      return `<div class="franja-fila"><div class="franja-nombre">${f.nombre}</div>
         <svg class="franja" data-fila="${f.k}" viewBox="0 0 ${n} 1" preserveAspectRatio="none" role="img" aria-label="Estado de ${f.nombre}">${rects}</svg></div>`;
     }).join("") + `<p class="eje"><span>${hora(ts[0].ini)}</span><span>ahora</span></p>`;
 
@@ -227,7 +226,7 @@
   }
   async function directo() {
     const objetivos = [["produccion", "www.zaramapa.es"], ["pruebas", "zgz.techecs.eu"]];
-    $("#directo").innerHTML = objetivos.map(([c, n]) => `<article class="tarjeta" id="dir-${c}"><div class="tarjeta-cabeza"><span class="tarjeta-entorno">${ENTORNOS[c]}</span><span class="tarjeta-host">${n}</span></div><p class="cifra-pie">Comprobando…</p></article>`).join("");
+    $("#directo").innerHTML = objetivos.map(([c, n]) => `<article class="tarjeta" id="dir-${c}"><div class="tarjeta-cabeza"><span class="tarjeta-entorno">${ENTORNOS[c]}</span></div><p class="cifra-pie">Comprobando…</p></article>`).join("");
     await Promise.all(objetivos.map(async ([c, n]) => {
       const [dns, red] = await Promise.all([dohA(n), alcanzable(n)]);
       const resp = dns?.Answer || [];
@@ -239,7 +238,7 @@
       el.style.setProperty("--color-estado", est(estado).color);
       el.querySelector(".cifra-pie").outerHTML = `${pastilla(estado)}<dl class="datos">
         <dt>Tu navegador</dt><dd>${red.ok ? `la abre (${red.ms} ms)` : "no consigue abrirla"}</dd>
-        <dt>DNS ahora</dt><dd>${dns ? esc(cname ? `${cname} → ${ips.join(", ")}` : ips.join(", ") || "sin respuesta") : "no se pudo consultar"}</dd>
+        ${dns ? "" : `<dt>DNS</dt><dd>no se pudo consultar</dd>`}
         <dt>Servida desde</dt><dd>${PLATAFORMAS[plataforma]}</dd></dl>`;
     }));
   }
