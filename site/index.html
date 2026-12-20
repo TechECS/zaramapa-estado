@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estado de ZaraMapa</title>
+<meta name="description" content="Estado en tiempo casi real de ZaraMapa (producción y pruebas), de la contingencia de LaLiga y de los espejos de Netlify.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="cabecera">
+  <a href="https://www.zaramapa.es" class="logo"><img src="img/logo.svg" alt="ZaraMapa" width="160" height="41"></a>
+  <div class="cabecera-texto">
+    <h1>Estado</h1>
+    <p id="actualizado" aria-live="polite">Cargando…</p>
+  </div>
+</header>
+
+<main>
+  <div id="aviso-global" class="aviso-global" hidden></div>
+
+  <section aria-labelledby="t-entornos">
+    <h2 id="t-entornos">Webs</h2>
+    <div class="tarjetas" id="entornos"></div>
+  </section>
+
+  <section aria-labelledby="t-contingencia">
+    <h2 id="t-contingencia">Contingencia de LaLiga</h2>
+    <div class="tarjetas tarjetas-3">
+      <article class="tarjeta" id="bloqueos"></article>
+      <div id="espejos" class="sub-tarjetas"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-directo">
+    <h2 id="t-directo">Desde tu conexión <span class="etiqueta-directo">en directo</span></h2>
+    <p class="nota">Tu navegador pregunta ahora mismo al DNS a dónde apunta cada web y si puede abrirla. Útil un día de partido para ver si tu operador la bloquea.</p>
+    <div class="tarjetas" id="directo"></div>
+  </section>
+
+  <section aria-labelledby="t-historial">
+    <div class="titulo-con-filtro">
+      <h2 id="t-historial">Historial</h2>
+      <div class="filtro" role="group" aria-label="Periodo">
+        <button type="button" data-rango="24" aria-pressed="true">24 h</button>
+        <button type="button" data-rango="168" aria-pressed="false">7 días</button>
+        <button type="button" data-rango="720" aria-pressed="false">30 días</button>
+      </div>
+    </div>
+    <div class="leyenda" id="leyenda"></div>
+    <div class="franjas" id="franjas"></div>
+    <h3>IP de Cloudflare bloqueadas en España</h3>
+    <div class="grafico" id="grafico-bloqueos"></div>
+    <h3>Cambios</h3>
+    <div class="tabla-envoltorio">
+      <table class="tabla" id="eventos">
+        <thead><tr><th scope="col">Cuándo</th><th scope="col">Qué</th><th scope="col">Antes</th><th scope="col">Ahora</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<footer class="pie">
+  <p>Comprobado cada 5 min desde GitHub Actions (fuera de España). Bloqueos: <a href="https://hayahora.futbol">hayahora.futbol</a>.
+  Avisos: <a id="enlace-avisos" href="https://github.com/TechECS/zaramapa-estado/issues?q=label%3Aalerta">issues con la etiqueta «alerta»</a>.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

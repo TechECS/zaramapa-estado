@@ -1,0 +1,51 @@
+name: Comprobar estado
+
+# Cada 5 minutos comprueba www.zaramapa.es y zgz.techecs.eu y guarda el resultado en la rama «datos»,
+# que es de donde lee el panel (site/). Ver README.
+# El «schedule» de GitHub puede retrasarse o saltarse ejecuciones; para más regularidad se puede lanzar
+# también desde el Worker zaramapa-cron de TechECS/ZaraMapa (workflow_dispatch de este archivo).
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: comprobar
+  cancel-in-progress: false
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Traer los datos anteriores
+        run: |
+          if git ls-remote --exit-code --heads origin datos >/dev/null; then
+            git fetch --depth=1 origin datos
+            git worktree add datos FETCH_HEAD
+          else
+            mkdir datos
+          fi
+      - run: node scripts/comprobar.mjs
+        env:
+          DATOS: datos
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Guardar en la rama datos
+        # Un único commit que se reemplaza en cada ejecución: el historial vive en los archivos, no en git.
+        working-directory: datos
+        run: |
+          rm -rf .git
+          git init -q -b datos
+          git config user.name "zaramapa-estado"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "chore(datos): comprobación $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" datos:datos
