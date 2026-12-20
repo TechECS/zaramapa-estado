@@ -24,6 +24,9 @@ jobs:
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Versionar app.js y estilos.css
+        # GitHub Pages deja en caché los archivos 10 min; con ?v=<commit> cada publicación se ve al momento.
+        run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::7}\"/; s/estilos\.css\"/estilos.css?v=${GITHUB_SHA::7}\"/" site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
