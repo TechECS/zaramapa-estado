@@ -1,5 +1,5 @@
 // Reglas puras (sin red) para clasificar cada entorno. Tests: node --test scripts/
-// Las mismas reglas que usa la contingencia de LaLiga en TechECS/ZaraMapa (scripts/contingencia/deteccion.mjs).
+// Las mismas reglas que usa la contingencia por bloqueos de IP en TechECS/ZaraMapa (scripts/contingencia/deteccion.mjs).
 
 // Rangos IPv4 publicados por Cloudflare (https://www.cloudflare.com/ips-v4).
 export const RANGOS_CLOUDFLARE = [
