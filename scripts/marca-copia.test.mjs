@@ -1,6 +1,7 @@
 // Comprueba las copias de la marca (origen: TechECS/zaramapa-marca, sincronizar/copia.test.mjs; es una copia sincronizada):
 //   1. nadie las ha editado a mano: coinciden con la huella de marca.lock.json
 //   2. todas las variables --zm-* que usa este repositorio existen en la marca
+// Si falla, no se corrige aquí: el cambio se hace en zaramapa-marca y llega con un PR automático.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
