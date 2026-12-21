@@ -1,0 +1,33 @@
+/* Tokens de marca de ZaraMapa: los valores de la guía (brand-guide.md) como variables CSS.
+   Se editan solo en TechECS/zaramapa-marca; en los demás repositorios este archivo es una copia sincronizada.
+   No dependen del entorno: lo que cambia entre producción, pruebas y backoffice está en themes.css. */
+:root {
+  /* Paleta principal */
+  --zm-naranja: #E05A36;
+  --zm-marino: #1D233D;
+  --zm-amarillo: #F7C06D;
+  --zm-crema: #FCF7F2;
+  --zm-cielo: #8ECAE6;
+  --zm-blanco: #FFFFFF;
+
+  /* Colores de apoyo (cada uno, solo para la función que le da la guía) */
+  --zm-naranja-oscuro: #C4421F;
+  --zm-naranja-texto: #B8431F;
+  --zm-granate: #8E2F12;
+  --zm-cielo-oscuro: #4C9CC0;
+  --zm-azul-rio: #3B7EA1;
+  --zm-gris-texto: #5B6270;
+  --zm-gris: #8A90A0;
+  --zm-arena: #F3ECE3;
+  --zm-linea: #EADFD3;
+  --zm-amarillo-oscuro: #D99A3A;
+
+  /* Fondos suaves de aviso */
+  --zm-fondo-bien: #E4F2F9;
+  --zm-fondo-atencion: #FDEBCB;
+  --zm-fondo-mal: #FADAD0;
+
+  /* Tipografía */
+  --zm-letra-titulos: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --zm-letra-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

@@ -1,0 +1,61 @@
+/* Temas por entorno de ZaraMapa. Se activan con un atributo en la raíz: <html data-env="prod|dev|admin">.
+   Necesita tokens.css cargado antes. Sin atributo se aplica producción. Solo colores de la guía.
+   Se edita solo en TechECS/zaramapa-marca; en los demás repositorios este archivo es una copia sincronizada. */
+
+/* prod · Producción: la identidad oficial, sin marcas de entorno */
+:root,
+[data-env="prod"] {
+  --zm-env-barra: var(--zm-marino);              /* fondo de la barra superior */
+  --zm-env-barra-texto: var(--zm-crema);
+  --zm-env-control: var(--zm-naranja-oscuro);    /* botones y etiquetas dentro de la barra */
+  --zm-env-control-texto: var(--zm-blanco);
+  --zm-env-acento: var(--zm-naranja);            /* línea de la barra y filetes; nunca texto */
+  --zm-env-accion: var(--zm-naranja-oscuro);     /* botón principal */
+  --zm-env-accion-texto: var(--zm-blanco);
+}
+
+/* dev · Pruebas y web previa: misma web, con franja y etiqueta amarillas */
+[data-env="dev"] {
+  --zm-env-acento: var(--zm-amarillo);
+}
+[data-env="dev"]::before,
+[data-env="dev"]::after {
+  position: fixed;
+  top: 0;
+  z-index: 100000;
+  pointer-events: none; /* solo se ven: no tapan clics ni cambian la maquetación */
+  background: var(--zm-amarillo);
+  color: var(--zm-marino);
+}
+[data-env="dev"]::before {
+  content: "";
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+[data-env="dev"]::after {
+  content: "Pruebas";
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px 3px;
+  border-radius: 0 0 8px 8px;
+  font: 700 11px/1.2 var(--zm-letra-texto);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+@media print {
+  [data-env="dev"]::before,
+  [data-env="dev"]::after { content: none; }
+}
+
+/* admin · Backoffice: barra naranja con el logo en marino, los colores de su favicon. Combinación solo de este entorno.
+   Sobre la barra naranja, el texto en marino solo grande (desde 18,5 px en negrita); lo pequeño va en un control marino. */
+[data-env="admin"] {
+  --zm-env-barra: var(--zm-naranja);
+  --zm-env-barra-texto: var(--zm-marino);
+  --zm-env-control: var(--zm-marino);
+  --zm-env-control-texto: var(--zm-crema);
+  --zm-env-acento: var(--zm-marino);
+  --zm-env-accion: var(--zm-marino);
+  --zm-env-accion-texto: var(--zm-crema);
+}

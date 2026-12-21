@@ -55,6 +55,9 @@ Lo publica `.github/workflows/worker.yml` en cada push a `main` que toque `worke
 
 Si el Worker deja de lanzar el monitor, el panel lo dice arriba («el monitor lleva un rato sin datos nuevos»). Registros: Cloudflare → Workers → `zaramapa-estado-cron` → Logs.
 
+## Marca
+Colores, iconos, logo y favicon vienen de [TechECS/zaramapa-marca](https://github.com/TechECS/zaramapa-marca) y se copian en `site/marca/` y `site/img/` (lista y huellas en `marca.lock.json`). No se editan aquí: un cambio llega con un PR automático que espera confirmación, porque `main` publica el panel. El panel usa el tema `prod` (`data-env` en `site/index.html`).
+
 ## Probar en local
 ```sh
 DATOS=/tmp/datos node scripts/comprobar.mjs
