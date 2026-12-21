@@ -48,10 +48,11 @@
   [data-env="dev"]::after { content: none; }
 }
 
-/* admin · Backoffice: los colores de su favicon (fondo naranja, símbolo crema), con marino en líneas y botones.
-   Sobre la barra naranja, el texto en crema solo grande (desde 18,5 px en negrita); lo pequeño va en un control marino. */
+/* admin · Backoffice: barra naranja con el logo en marino, los colores de su favicon. Combinación solo de este entorno.
+   Sobre la barra naranja, el texto en marino solo grande (desde 18,5 px en negrita); lo pequeño va en un control marino. */
 [data-env="admin"] {
   --zm-env-barra: var(--zm-naranja);
+  --zm-env-barra-texto: var(--zm-marino);
   --zm-env-control: var(--zm-marino);
   --zm-env-control-texto: var(--zm-crema);
   --zm-env-acento: var(--zm-marino);
