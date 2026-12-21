@@ -7,6 +7,8 @@
 [data-env="prod"] {
   --zm-env-barra: var(--zm-marino);              /* fondo de la barra superior */
   --zm-env-barra-texto: var(--zm-crema);
+  --zm-env-control: var(--zm-naranja-oscuro);    /* botones y etiquetas dentro de la barra */
+  --zm-env-control-texto: var(--zm-blanco);
   --zm-env-acento: var(--zm-naranja);            /* línea de la barra y filetes; nunca texto */
   --zm-env-accion: var(--zm-naranja-oscuro);     /* botón principal */
   --zm-env-accion-texto: var(--zm-blanco);
@@ -46,10 +48,13 @@
   [data-env="dev"]::after { content: none; }
 }
 
-/* admin · Backoffice: herramienta de gestión, más sobria. Barra gris con línea azul cielo y botones en marino */
+/* admin · Backoffice: los colores de su favicon (fondo naranja, símbolo crema), con marino en líneas y botones.
+   Sobre la barra naranja, el texto en crema solo grande (desde 18,5 px en negrita); lo pequeño va en un control marino. */
 [data-env="admin"] {
-  --zm-env-barra: var(--zm-gris-texto);
-  --zm-env-acento: var(--zm-cielo);
+  --zm-env-barra: var(--zm-naranja);
+  --zm-env-control: var(--zm-marino);
+  --zm-env-control-texto: var(--zm-crema);
+  --zm-env-acento: var(--zm-marino);
   --zm-env-accion: var(--zm-marino);
   --zm-env-accion-texto: var(--zm-crema);
 }
