@@ -1,23 +1,25 @@
-/* Panel de estado de ZaraMapa. Colores y letra: marca/tokens.css (copia de TechECS/zaramapa-marca). */
+/* Panel de estado de ZaraMapa. Colores y letra: marca/tokens.css (copia de TechECS/zaramapa-marca).
+   Marino y blanco para todo; el amarillo y el naranja solo aparecen cuando hay un aviso o un fallo, para que destaquen. */
 :root {
   --naranja: var(--zm-naranja);
   --marino: var(--zm-marino);
   --amarillo: var(--zm-amarillo);
-  --crema: var(--zm-crema);
-  --cielo: var(--zm-cielo);
+  --blanco: var(--zm-blanco);
+  --normal: var(--blanco);
+  --normal-suave: rgba(255, 255, 255, .4); /* historial: lo normal queda detrás y los fallos resaltan */
   --fondo: var(--marino);
-  --superficie: rgba(252, 247, 242, .06);
-  --borde: rgba(252, 247, 242, .14);
-  --texto: var(--crema);
-  --texto-2: rgba(252, 247, 242, .72);
-  --sin-datos: rgba(252, 247, 242, .16);
+  --superficie: rgba(255, 255, 255, .06);
+  --borde: rgba(255, 255, 255, .14);
+  --texto: var(--blanco);
+  --texto-2: rgba(255, 255, 255, .72);
+  --sin-datos: rgba(255, 255, 255, .16);
   --f-head: var(--zm-letra-titulos);
   --f-body: var(--zm-letra-texto);
 }
 * { box-sizing: border-box; }
 html { background: var(--fondo); color: var(--texto); font: 15px/1.5 var(--f-body); }
 body { margin: 0; }
-a { color: var(--cielo); }
+a { color: var(--blanco); }
 h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; margin: 0; }
 h2 { font-size: 1.35rem; font-weight: 800; margin: 2rem 0 .8rem; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 h3 { font-size: 1rem; font-weight: 600; margin: 1.6rem 0 .6rem; color: var(--texto-2); }
@@ -30,7 +32,7 @@ h3 { font-size: 1rem; font-weight: 600; margin: 1.6rem 0 .6rem; color: var(--tex
 main { padding: 0 clamp(1rem, 4vw, 2.5rem) 2rem; max-width: 1100px; margin: 0 auto; }
 
 .aviso-global { margin-top: 1.2rem; padding: .9rem 1.1rem; border-radius: 12px; background: var(--amarillo); color: var(--marino); font-weight: 600; display: flex; gap: .7rem; align-items: center; }
-.aviso-global.grave { background: var(--naranja); color: var(--crema); }
+.aviso-global.grave { background: var(--naranja); color: var(--blanco); }
 .aviso-global[hidden] { display: none; }
 
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
@@ -38,14 +40,14 @@ main { padding: 0 clamp(1rem, 4vw, 2.5rem) 2rem; max-width: 1100px; margin: 0 au
 @media (max-width: 640px) { .tarjetas-3 { grid-template-columns: 1fr; } }
 .sub-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
 .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 16px; padding: 1rem 1.1rem; position: relative; overflow: hidden; }
-.tarjeta::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--color-estado, var(--sin-datos)); }
+.tarjeta::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--color-borde, transparent); }
 .tarjeta-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
 .tarjeta-entorno { font-family: var(--f-head); font-weight: 800; font-size: 1.15rem; }
 .tarjeta-host { color: var(--texto-2); font-size: .85rem; overflow-wrap: anywhere; }
 .estado { display: inline-flex; align-items: center; gap: .45rem; margin: .8rem 0 .5rem; padding: .35rem .75rem .35rem .4rem; border-radius: 999px; font-weight: 600; background: var(--color-estado, var(--sin-datos)); color: var(--marino); }
-.estado.oscuro { color: var(--crema); }
-.estado-icono { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--marino); }
-.estado-icono svg { width: 15px; height: 15px; stroke: var(--crema); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.estado.oscuro { color: var(--blanco); }
+.estado-icono { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--marino); }
+.estado-icono svg { width: 15px; height: 15px; stroke: var(--blanco); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .estado.grande { font-size: 1.15rem; font-family: var(--f-head); font-weight: 800; letter-spacing: .02em; }
 .datos { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; margin: .3rem 0 0; font-size: .88rem; }
 .datos dt { color: var(--texto-2); }
@@ -53,12 +55,12 @@ main { padding: 0 clamp(1rem, 4vw, 2.5rem) 2rem; max-width: 1100px; margin: 0 au
 .cifra { font-family: var(--f-head); font-weight: 800; font-size: 2.6rem; line-height: 1; margin: .7rem 0 .3rem; font-variant-numeric: tabular-nums; }
 .cifra-pie { color: var(--texto-2); font-size: .88rem; margin: 0; }
 
-.etiqueta-directo { font-family: var(--f-body); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--cielo); color: var(--cielo); }
+.etiqueta-directo { font-family: var(--f-body); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--blanco); color: var(--blanco); }
 
 .titulo-con-filtro { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .filtro { display: inline-flex; border: 1px solid var(--borde); border-radius: 999px; padding: 3px; margin-top: 1.2rem; }
 .filtro button { font: inherit; font-size: .85rem; color: var(--texto-2); background: none; border: 0; border-radius: 999px; padding: .3rem .8rem; cursor: pointer; }
-.filtro button[aria-pressed="true"] { background: var(--crema); color: var(--marino); font-weight: 600; }
+.filtro button[aria-pressed="true"] { background: var(--blanco); color: var(--marino); font-weight: 600; }
 
 .leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .82rem; color: var(--texto-2); margin-bottom: .8rem; }
 .leyenda span { display: inline-flex; align-items: center; gap: .35rem; }
@@ -77,7 +79,7 @@ main { padding: 0 clamp(1rem, 4vw, 2.5rem) 2rem; max-width: 1100px; margin: 0 au
 .grafico { position: relative; display: grid; grid-template-columns: 2.2rem 1fr; gap: .4rem; }
 .grafico svg { display: block; width: 100%; height: 140px; }
 .grafico-eje { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; color: var(--texto-2); font-size: .72rem; line-height: 1; height: 140px; font-variant-numeric: tabular-nums; }
-.grafico-umbral { position: absolute; left: calc(100% + .6rem); margin-bottom: 4px; white-space: nowrap; color: var(--amarillo); background: var(--fondo); padding: 0 .3rem; border-radius: 4px; }
+.grafico-umbral { position: absolute; left: calc(100% + .6rem); margin-bottom: 4px; white-space: nowrap; color: var(--texto-2); background: var(--fondo); padding: 0 .3rem; border-radius: 4px; }
 .grafico .rejilla line { stroke: var(--borde); stroke-width: 1; }
 .grafico text { fill: var(--texto-2); font-size: 11px; font-family: var(--f-body); }
 .grafico .vacio { grid-column: 1 / -1;  color: var(--texto-2); font-size: .9rem; padding: 1rem 0; }
@@ -88,7 +90,7 @@ main { padding: 0 clamp(1rem, 4vw, 2.5rem) 2rem; max-width: 1100px; margin: 0 au
 .tabla th { color: var(--texto-2); font-weight: 500; }
 .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .4rem; vertical-align: 0; }
 
-.tooltip { position: fixed; z-index: 10; pointer-events: none; background: var(--crema); color: var(--marino); border-radius: 10px; padding: .5rem .7rem; font-size: .82rem; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); max-width: 260px; }
+.tooltip { position: fixed; z-index: 10; pointer-events: none; background: var(--blanco); color: var(--marino); border-radius: 10px; padding: .5rem .7rem; font-size: .82rem; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); max-width: 260px; }
 .tooltip strong { display: block; font-family: var(--f-head); }
 
 .pie { border-top: 1px solid var(--borde); padding: 1rem clamp(1rem, 4vw, 2.5rem); color: var(--texto-2); font-size: .82rem; text-align: center; }

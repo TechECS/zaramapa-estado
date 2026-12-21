@@ -1,6 +1,6 @@
 # Estado de ZaraMapa
 
-Panel que muestra, casi en tiempo real, si funcionan las webs de ZaraMapa y si están en modo **CONTINGENCIA** (servidas desde el espejo de Netlify por los bloqueos de LaLiga a Cloudflare), con su historial.
+Panel que muestra, casi en tiempo real, si funcionan las webs de ZaraMapa y si están en modo **CONTINGENCIA** (servidas desde el espejo de Netlify por los bloqueos de IP de Cloudflare en España), con su historial.
 
 | Qué | Dónde |
 |---|---|
@@ -9,7 +9,7 @@ Panel que muestra, casi en tiempo real, si funcionan las webs de ZaraMapa y si e
 | Web previa | https://previa.mapa-zaragoza.pages.dev (borradores y programados, rama `previa`; protegida con Cloudflare Access y sin espejo en Netlify) |
 | Espejos de Netlify | https://zaramapa.netlify.app · https://dev-zaramapa.netlify.app |
 
-La contingencia en sí vive en [TechECS/ZaraMapa](https://github.com/TechECS/ZaraMapa) (README, «Contingencia de LaLiga»). Este repositorio solo la observa: no toca DNS ni Netlify y no necesita secretos.
+La contingencia en sí vive en [TechECS/ZaraMapa](https://github.com/TechECS/ZaraMapa) (README, sección de contingencia). Este repositorio solo la observa: no toca DNS ni Netlify y no necesita secretos.
 
 ## Cómo funciona
 | Pieza | Qué hace |
