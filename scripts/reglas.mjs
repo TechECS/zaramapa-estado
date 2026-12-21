@@ -60,7 +60,15 @@ export function estadoEspejo(http) {
   return http.meta === "netlify" ? "ok" : "caido";
 }
 
-const NOMBRE_ENTORNO = { produccion: "producción", pruebas: "pruebas" };
+const NOMBRE_ENTORNO = { produccion: "producción", pruebas: "pruebas", previa: "web previa" };
+// Entornos sin espejo en Netlify: con bloqueo no hay contingencia a la que pasar.
+const SIN_ESPEJO = new Set(["previa"]);
+
+/** ¿Es la redirección de Cloudflare Access al inicio de sesión? (la web previa sin sesión) */
+export function esAccesoCloudflare(r) {
+  const destino = r?.headers?.get?.("location") || "";
+  return r?.status >= 300 && r?.status < 400 && /^https:\/\/[^/]+\.cloudflareaccess\.com\//i.test(destino);
+}
 
 /** Alertas activas a partir de estado.json: cada una con un título estable (identifica su issue) y un detalle. */
 export function alertasDe(estado) {
@@ -69,7 +77,9 @@ export function alertasDe(estado) {
     const quien = `${e.nombre} (${NOMBRE_ENTORNO[clave] || clave})`;
     if (e.estado === "caida") alertas.push({ titulo: `Caída: ${quien}`, detalle: `No responde (${e.http.error || "sin respuesta"}).` });
     if (e.estado === "degradado") alertas.push({ titulo: `Error HTTP: ${quien}`, detalle: `Responde con HTTP ${e.http.codigo}.` });
-    if (e.estado === "bloqueado") alertas.push({ titulo: `Bloqueo: ${quien} sigue en Cloudflare`, detalle: `${estado.bloqueos?.cloudflare ?? "?"} IP de Cloudflare bloqueadas según hayahora.futbol y la web no ha pasado a Netlify: en España probablemente no carga. ¿Está activada en CONTINGENCIA_ENTORNOS?` });
+    if (e.estado === "bloqueado") alertas.push({ titulo: `Bloqueo: ${quien} sigue en Cloudflare`, detalle: SIN_ESPEJO.has(clave)
+      ? `${estado.bloqueos?.cloudflare ?? "?"} IP de Cloudflare bloqueadas según hayahora.futbol: en España probablemente no carga. No tiene espejo en Netlify; se recupera sola cuando acabe el bloqueo.`
+      : `${estado.bloqueos?.cloudflare ?? "?"} IP de Cloudflare bloqueadas según hayahora.futbol y la web no ha pasado a Netlify: en España probablemente no carga. ¿Está activada en CONTINGENCIA_ENTORNOS?` });
     if (e.estado === "contingencia") alertas.push({ titulo: `CONTINGENCIA: ${quien} se sirve desde Netlify`, detalle: `Cloudflare bloqueado: ${estado.bloqueos?.cloudflare ?? "?"} IP de Cloudflare bloqueadas según hayahora.futbol.` });
   }
   for (const [clave, e] of Object.entries(estado.espejos || {})) {

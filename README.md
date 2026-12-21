@@ -6,6 +6,7 @@ Panel que muestra, casi en tiempo real, si funcionan las webs de ZaraMapa y si e
 |---|---|
 | Producción | https://www.zaramapa.es |
 | Pruebas | https://zgz.techecs.eu |
+| Web previa | https://previa.mapa-zaragoza.pages.dev (borradores y programados, rama `previa`; protegida con Cloudflare Access y sin espejo en Netlify) |
 | Espejos de Netlify | https://zaramapa.netlify.app · https://dev-zaramapa.netlify.app |
 
 La contingencia en sí vive en [TechECS/ZaraMapa](https://github.com/TechECS/ZaraMapa) (README, «Contingencia de LaLiga»). Este repositorio solo la observa: no toca DNS ni Netlify y no necesita secretos.
@@ -16,8 +17,9 @@ La contingencia en sí vive en [TechECS/ZaraMapa](https://github.com/TechECS/Zar
 | `workers/cron/` | Worker de Cloudflare `zaramapa-estado-cron` (cuenta ZaraMapa): un *Cron Trigger* cada 5 min que lanza `comprobar.yml`. Ver «Reloj» |
 | `.github/workflows/comprobar.yml` | Lanzado por el Worker (o a mano con *Run workflow*), ejecuta `scripts/comprobar.mjs` y guarda el resultado en la rama `datos` |
 | `scripts/comprobar.mjs` | Para cada web: DNS (CNAME e IP), petición HTTPS (código, tiempo, cabeceras y `<meta name="zm-plataforma">`). Para cada espejo: si sirve la copia de ZaraMapa o si Netlify lo ha pausado («Site not available», créditos agotados). Lee las IP bloqueadas de [hayahora.futbol](https://hayahora.futbol) |
+| | La web previa está tras Cloudflare Access: sin sesión responde 302 al inicio de sesión de Access y el monitor no sigue la redirección. Cuenta como Normal si Cloudflare responde así (`http.acceso: true`); no comprueba el contenido de detrás |
 | `scripts/reglas.mjs` | Las reglas, sin red. Tests: `node --test scripts/reglas.test.mjs` |
-| Rama `datos` | `estado.json` (última comprobación), `historial/AAAA-MM.json` (una entrada por comprobación), `eventos.json` (solo los cambios). Es un único commit que se reemplaza en cada ejecución: el historial está en los archivos |
+| Rama `datos` | `estado.json` (última comprobación), `historial/AAAA-MM.json` (una entrada por comprobación: `p` producción, `d` pruebas, `v` web previa, `np`/`nd` espejos, `cf` IP bloqueadas), `eventos.json` (solo los cambios). Es un único commit que se reemplaza en cada ejecución: el historial está en los archivos |
 | `site/` + `.github/workflows/pages.yml` | El panel, en GitHub Pages. Lee la rama `datos` de raw.githubusercontent.com (caché de hasta 5 min) y se refresca solo cada minuto |
 
 ### Estados

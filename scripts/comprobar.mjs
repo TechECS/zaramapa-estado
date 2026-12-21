@@ -1,4 +1,4 @@
-// Comprueba el estado de ZaraMapa (producción y pruebas) y si están en modo CONTINGENCIA (servidos desde Netlify).
+// Comprueba el estado de ZaraMapa (producción, pruebas y la web previa) y si están en modo CONTINGENCIA (servidos desde Netlify).
 // Escribe en DATOS (carpeta de la rama «datos»):
 //   estado.json               última comprobación, completa
 //   historial/AAAA-MM.json    una entrada compacta por comprobación (lo que pinta la línea de tiempo)
@@ -9,13 +9,16 @@
 import { resolve4, resolveCname } from "node:dns/promises";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { alertasDe, estadoDe, estadoEspejo, esCloudflare, leerBloqueadas, plataformaDe } from "./reglas.mjs";
+import { alertasDe, esAccesoCloudflare, estadoDe, estadoEspejo, esCloudflare, leerBloqueadas, plataformaDe } from "./reglas.mjs";
 
 const DATOS = process.env.DATOS || "datos";
 const FUENTE_BLOQUEOS = "https://hayahora.futbol/estado/blocked-any.txt";
 const ENTORNOS = [
   { clave: "produccion", nombre: "www.zaramapa.es" },
-  { clave: "pruebas", nombre: "zgz.techecs.eu" }
+  { clave: "pruebas", nombre: "zgz.techecs.eu" },
+  // Web previa (Cloudflare Pages, rama «previa» de ZaraMapa): borradores y programados, protegida con Cloudflare Access.
+  // Sin sesión responde 302 al inicio de sesión de Access: se da por buena si llega ahí. No tiene espejo en Netlify.
+  { clave: "previa", nombre: "previa.mapa-zaragoza.pages.dev", acceso: true }
 ];
 // Espejos de Netlify de la contingencia. Si se agotan los créditos, Netlify pausa el sitio («Site not available»).
 const ESPEJOS = [
@@ -30,10 +33,11 @@ async function dns(nombre) {
   return { cname: cname[0] || null, ips };
 }
 
-async function http(nombre) {
+async function http(nombre, { acceso = false } = {}) {
   const inicio = performance.now();
   try {
-    const r = await fetch(`https://${nombre}/`, { headers: { "User-Agent": UA }, redirect: "follow", signal: AbortSignal.timeout(20000) });
+    // Tras Cloudflare Access no se sigue la redirección: basta con ver que Cloudflare responde y manda al inicio de sesión.
+    const r = await fetch(`https://${nombre}/`, { headers: { "User-Agent": UA }, redirect: acceso ? "manual" : "follow", signal: AbortSignal.timeout(20000) });
     const html = await r.text();
     const ms = Math.round(performance.now() - inicio);
     const pausado = /site not available|usage limits|has been paused/i.test(html);
@@ -44,7 +48,8 @@ async function http(nombre) {
       cfRay: r.headers.has("cf-ray"),
       netlifyId: r.headers.has("x-nf-request-id"),
       meta: meta ? meta[1] : null,
-      pausado
+      pausado,
+      ...(acceso ? { acceso: esAccesoCloudflare(r) } : {})
     };
   } catch (err) {
     return { codigo: 0, ms: Math.round(performance.now() - inicio), error: String(err.cause?.code || err.name || err.message) };
@@ -68,7 +73,7 @@ const ahora = new Date();
 const bl = await bloqueos();
 const entornos = {};
 for (const e of ENTORNOS) {
-  const [d, h] = await Promise.all([dns(e.nombre), http(e.nombre)]);
+  const [d, h] = await Promise.all([dns(e.nombre), http(e.nombre, e)]);
   const plataforma = plataformaDe(d, h);
   const ipsBloqueadas = bl.ok ? d.ips.filter(ip => bl.ips.includes(ip)) : [];
   const estado = estadoDe(plataforma, h, bl.ok ? { cloudflare: bl.cloudflare, propias: ipsBloqueadas.length } : {});
@@ -111,7 +116,7 @@ const ruta = join(DATOS, "historial", `${estado.t.slice(0, 7)}.json`);
 const mes = await leerJSON(ruta, []);
 const corto = e => [e.estado, e.http.codigo, e.http.ms];
 const cortoE = e => [e.estado, e.http.codigo];
-mes.push({ t: estado.t, p: corto(entornos.produccion), d: corto(entornos.pruebas), np: cortoE(espejos.produccion), nd: cortoE(espejos.pruebas), cf: bl.ok ? bl.cloudflare : null });
+mes.push({ t: estado.t, p: corto(entornos.produccion), d: corto(entornos.pruebas), v: corto(entornos.previa), np: cortoE(espejos.produccion), nd: cortoE(espejos.pruebas), cf: bl.ok ? bl.cloudflare : null });
 await writeFile(ruta, "[\n" + mes.map(x => JSON.stringify(x)).join(",\n") + "\n]\n");
 
 // Avisos: una issue abierta por alerta activa; se cierra sola al resolverse.
