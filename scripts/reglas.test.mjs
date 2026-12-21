@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alertasDe, esCloudflare, estadoEspejo, estadoDe, leerBloqueadas, plataformaDe } from "./reglas.mjs";
+import { alertasDe, esAccesoCloudflare, esCloudflare, estadoEspejo, estadoDe, leerBloqueadas, plataformaDe } from "./reglas.mjs";
 
 test("IP de Cloudflare y de Netlify", () => {
   assert.equal(esCloudflare("104.21.28.124"), true);
@@ -58,4 +58,21 @@ test("alertas", () => {
     "CONTINGENCIA: zgz.techecs.eu (pruebas) se sirve desde Netlify",
     "Sin créditos: espejo zaramapa.netlify.app (producción)"
   ]);
+});
+
+test("web previa tras Cloudflare Access", () => {
+  const r = (status, location) => ({ status, headers: new Headers(location ? { location } : {}) });
+  assert.equal(esAccesoCloudflare(r(302, "https://securetech-net.cloudflareaccess.com/cdn-cgi/access/login/previa.mapa-zaragoza.pages.dev?x=1")), true);
+  assert.equal(esAccesoCloudflare(r(302, "https://otra.web/")), false);
+  assert.equal(esAccesoCloudflare(r(200)), false);
+  // El 302 de Access desde Cloudflare cuenta como normal.
+  const h = { codigo: 302, ms: 90, cfRay: true, servidor: "cloudflare", acceso: true };
+  assert.equal(estadoDe(plataformaDe({ ips: ["104.21.16.1"] }, h), h), "normal");
+});
+
+test("alerta de bloqueo de la web previa sin pedir contingencia", () => {
+  const estado = { bloqueos: { cloudflare: 9 }, entornos: { previa: { nombre: "previa.mapa-zaragoza.pages.dev", estado: "bloqueado", http: { codigo: 302 } } } };
+  const [a] = alertasDe(estado);
+  assert.match(a.titulo, /web previa/);
+  assert.doesNotMatch(a.detalle, /CONTINGENCIA_ENTORNOS/);
 });

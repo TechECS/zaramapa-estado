@@ -36,7 +36,7 @@
     return `<span class="estado${grande ? " grande" : ""}${e.oscuro ? " oscuro" : ""}" style="--color-estado:${e.color}"><span class="estado-icono">${icono(e.icono)}</span>${e.texto}</span>`;
   };
 
-  const ENTORNOS = { produccion: "Producción", pruebas: "Pruebas" };
+  const ENTORNOS = { produccion: "Producción", pruebas: "Pruebas", previa: "Web previa" };
   const PLATAFORMAS = { cloudflare: "Cloudflare Pages", netlify: "Netlify (espejo)", desconocida: "—" };
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmtHora = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -67,6 +67,7 @@
         <dl class="datos">
           <dt>Servida desde</dt><dd>${PLATAFORMAS[e.plataforma] || esc(e.plataforma)}</dd>
           <dt>Respuesta</dt><dd>${e.http.codigo ? `HTTP ${e.http.codigo} en ${e.http.ms} ms` : `sin respuesta (${esc(e.http.error || "—")})`}</dd>
+          ${"acceso" in e.http ? `<dt>Acceso</dt><dd>${e.http.acceso ? "Protegida con Cloudflare Access" : "Sin Cloudflare Access"}</dd>` : ""}
           <dt>IP</dt><dd>${esc(e.dns.ips.join(", ") || "sin respuesta")}</dd>
           ${e.ipsBloqueadas?.length ? `<dt>IP bloqueadas</dt><dd>${esc(e.ipsBloqueadas.join(", "))}</dd>` : ""}
         </dl>
@@ -111,6 +112,7 @@
   const FILAS = [
     { k: "p", nombre: "Producción", sub: "www.zaramapa.es" },
     { k: "d", nombre: "Pruebas" },
+    { k: "v", nombre: "Web previa" },
     { k: "np", nombre: "Espejo producción" },
     { k: "nd", nombre: "Espejo pruebas" }
   ];
