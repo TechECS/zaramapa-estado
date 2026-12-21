@@ -13,17 +13,21 @@
 
   // Estados: color de la guía + icono + texto (nunca solo color). «peso» decide el color de un tramo con varios estados.
   const ESTADOS = {
-    normal:         { texto: "Normal",        icono: "check", color: "var(--cielo)",    peso: 1 },
+    normal:         { texto: "Normal",        icono: "check", color: "var(--normal)",   peso: 1 },
     contingencia:   { texto: "CONTINGENCIA",  icono: "bolt",  color: "var(--amarillo)", peso: 2 },
     bloqueado:      { texto: "Bloqueo activo", icono: "warn", color: "var(--naranja)",  peso: 2.5, oscuro: true },
     degradado:      { texto: "Error HTTP",    icono: "warn",  color: "var(--naranja)",  peso: 3, oscuro: true },
     caida:          { texto: "Caída",         icono: "close", color: "var(--naranja)",  peso: 4, oscuro: true },
-    ok:             { texto: "Funciona",      icono: "check", color: "var(--cielo)",    peso: 1 },
+    ok:             { texto: "Funciona",      icono: "check", color: "var(--normal)",   peso: 1 },
     "sin-creditos": { texto: "Sin créditos",  icono: "stop",  color: "var(--naranja)",  peso: 3, oscuro: true },
     caido:          { texto: "No funciona",   icono: "close", color: "var(--naranja)",  peso: 4, oscuro: true },
     desconocido:    { texto: "Sin datos",     icono: "info",  color: "var(--sin-datos)", peso: 0, oscuro: true }
   };
   const est = k => ESTADOS[k] || ESTADOS.desconocido;
+  // Lo normal no lleva borde de color y va suave en el historial: solo destaca lo que necesita atención.
+  const esNormal = k => est(k).peso === 1;
+  const borde = k => (esNormal(k) ? "transparent" : est(k).color);
+  const trazo = k => (esNormal(k) ? "var(--normal-suave)" : est(k).color);
   const pastilla = (k, grande) => {
     const e = est(k);
     return `<span class="estado${grande ? " grande" : ""}${e.oscuro ? " oscuro" : ""}" style="--color-estado:${e.color}"><span class="estado-icono">${icono(e.icono)}</span>${e.texto}</span>`;
@@ -56,7 +60,7 @@
     $("#actualizado").textContent = `Última comprobación: ${hora(estado.t)} (${haceCuanto(estado.t)})${minutos > 20 ? " · el monitor lleva un rato sin datos nuevos" : ""}`;
 
     $("#entornos").innerHTML = Object.entries(estado.entornos).map(([clave, e]) => `
-      <article class="tarjeta" style="--color-estado:${est(e.estado).color}">
+      <article class="tarjeta" style="--color-borde:${borde(e.estado)}">
         <div class="tarjeta-cabeza"><span class="tarjeta-entorno">${ENTORNOS[clave] || esc(clave)}</span>${clave === "produccion" ? `<a class="tarjeta-host" href="https://${esc(e.nombre)}">${esc(e.nombre)}</a>` : ""}</div>
         ${pastilla(e.estado, true)}
         <dl class="datos">
@@ -69,14 +73,14 @@
 
     const b = estado.bloqueos || {};
     const hayBloqueo = (b.cloudflare || 0) >= 5;
-    $("#bloqueos").style.setProperty("--color-estado", b.error ? ESTADOS.desconocido.color : hayBloqueo ? "var(--amarillo)" : "var(--cielo)");
+    $("#bloqueos").style.setProperty("--color-borde", b.error ? ESTADOS.desconocido.color : hayBloqueo ? "var(--amarillo)" : "transparent");
     $("#bloqueos").innerHTML = b.error
       ? `<span class="tarjeta-entorno">Bloqueos ahora</span><p class="cifra">—</p><p class="cifra-pie">No se pudo leer hayahora.futbol (${esc(b.error)}).</p>`
       : `<span class="tarjeta-entorno">Bloqueos ahora</span><p class="cifra">${b.cloudflare}</p>
          <p class="cifra-pie">IP de Cloudflare bloqueadas en España (${b.total} en total). Con 5 o más, la contingencia pasa las webs activadas a Netlify.</p>`;
 
     $("#espejos").innerHTML = Object.entries(estado.espejos || {}).map(([clave, e]) => `
-      <article class="tarjeta" style="--color-estado:${est(e.estado).color}">
+      <article class="tarjeta" style="--color-borde:${borde(e.estado)}">
         <div class="tarjeta-cabeza"><span class="tarjeta-entorno">Espejo de ${(ENTORNOS[clave] || clave).toLowerCase()}</span></div>
         ${pastilla(e.estado)}
         <dl class="datos"><dt>Respuesta</dt><dd>${e.http.codigo ? `HTTP ${e.http.codigo} en ${e.http.ms} ms` : `sin respuesta (${esc(e.http.error || "—")})`}</dd></dl>
@@ -134,12 +138,12 @@
     const ts = tramos();
     const n = ts.length;
     $("#leyenda").innerHTML = ["normal", "contingencia", "bloqueado", "caida", "desconocido"].map(k =>
-      `<span><i style="background:${est(k).color}"></i>${k === "caida" ? "Caída, error o espejo sin servicio" : k === "normal" ? "Normal / espejo funciona" : est(k).texto}</span>`).join("");
+      `<span><i style="background:${trazo(k)}"></i>${k === "caida" ? "Caída, error o espejo sin servicio" : k === "normal" ? "Normal / espejo funciona" : est(k).texto}</span>`).join("");
 
     $("#franjas").innerHTML = FILAS.map(f => {
       const rects = ts.map((tr, i) => {
         const s = peorEstado(tr.puntos, f.k);
-        return `<rect x="${i}" y="0" width="0.86" height="1" fill="${est(s).color}" data-i="${i}" data-s="${s}"/>`;
+        return `<rect x="${i}" y="0" width="0.86" height="1" fill="${trazo(s)}" data-i="${i}" data-s="${s}"/>`;
       }).join("");
       return `<div class="franja-fila"><div class="franja-nombre">${f.nombre}${f.sub ? `<small>${f.sub}</small>` : ""}</div>
         <svg class="franja" data-fila="${f.k}" viewBox="0 0 ${n} 1" preserveAspectRatio="none" role="img" aria-label="Estado de ${f.nombre}">${rects}</svg></div>`;
@@ -170,7 +174,7 @@
     const y = v => H - (v / techo) * H;
     const ancho = W / n;
     const barras = vals.map((v, i) => v ? `<rect x="${(i * ancho + ancho * 0.1).toFixed(2)}" y="${y(v).toFixed(1)}" width="${Math.max(1, ancho * 0.8).toFixed(2)}" height="${(H - y(v)).toFixed(1)}" rx="${Math.min(2, ancho * 0.4).toFixed(1)}" fill="var(--naranja)"/>` : "").join("");
-    const umbral = `<line x1="0" x2="${W}" y1="${y(5)}" y2="${y(5)}" stroke="var(--amarillo)" stroke-dasharray="6 5" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+    const umbral = `<line x1="0" x2="${W}" y1="${y(5)}" y2="${y(5)}" stroke="var(--texto-2)" stroke-dasharray="6 5" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
     const maxVisto = Math.max(0, ...vals.filter(v => v != null));
     cont.innerHTML = `<div class="grafico-eje"><span>${techo}</span><span class="grafico-umbral" style="bottom:${(5 / techo * 100).toFixed(1)}%">umbral de contingencia: 5</span><span>0</span></div>
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="IP de Cloudflare bloqueadas; máximo del periodo: ${maxVisto}">
@@ -189,7 +193,7 @@
     const desde = Date.now() - rangoH * 3600e3;
     const filas = eventos.filter(e => Date.parse(e.t) >= desde && e.de).slice(-100).reverse();
     const que = e => e.entorno ? `${ENTORNOS[e.entorno] || e.entorno}` : `Espejo de ${(ENTORNOS[e.espejo] || e.espejo).toLowerCase()}`;
-    const celda = s => `<span class="punto" style="background:${est(s).color}"></span>${est(s).texto}`;
+    const celda = s => `<span class="punto" style="background:${trazo(s)}"></span>${est(s).texto}`;
     $("#eventos tbody").innerHTML = filas.length
       ? filas.map(e => `<tr><td>${hora(e.t)}</td><td>${que(e)}</td><td>${celda(e.de)}</td><td>${celda(e.a)}</td></tr>`).join("")
       : `<tr><td colspan="4">Sin cambios en este periodo.</td></tr>`;
@@ -234,7 +238,7 @@
       const plataforma = !dns ? "desconocida" : /netlify\.app$/i.test(cname || "") ? "netlify" : ips.length ? "cloudflare" : "desconocida";
       const estado = !red.ok ? "caida" : plataforma === "netlify" ? "contingencia" : plataforma === "cloudflare" ? "normal" : "desconocido";
       const el = document.getElementById(`dir-${c}`);
-      el.style.setProperty("--color-estado", est(estado).color);
+      el.style.setProperty("--color-borde", borde(estado));
       el.querySelector(".cifra-pie").outerHTML = `${pastilla(estado)}<dl class="datos">
         <dt>Tu navegador</dt><dd>${red.ok ? `la abre (${red.ms} ms)` : "no consigue abrirla"}</dd>
         ${esPublico(c) ? `<dt>IP ahora</dt><dd>${dns ? esc(ips.join(", ") || "sin respuesta") : "no se pudo consultar"}</dd>` : ""}

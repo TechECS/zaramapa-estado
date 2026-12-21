@@ -11,7 +11,7 @@ Para Claude y para cualquier persona que trabaje en el repositorio. Este reposit
 - La marca vive en `TechECS/zaramapa-marca`: `brand/zaramapa-identidad.png` (qué recursos hay) y `brand/brand-guide.md` (cuándo usar cada uno: función de cada color, combinaciones AA, escalas de estado, iconos por familia y tema de cada entorno). Un cambio de marca se hace allí y llega aquí con un PR automático.
 - Los archivos de `marca.lock.json` (`site/marca/`, `site/img/`) son copias y no se editan aquí. Los colores se usan con las variables de `site/marca/tokens.css`.
 - Paleta: `#E05A36`, `#1D233D`, `#F7C06D`, `#FCF7F2`, `#8ECAE6`. Bricolage Grotesque en títulos, Inter en el resto. Solo colores de la guía; un color nuevo se añade primero a la guía.
-- Estados del panel: es un estado de salud técnica, con la escala de `brand-guide.md` (apartado 4): azul cielo «normal», amarillo «contingencia o aviso», naranja «caída, error o bloqueo». Nunca solo con color: siempre con texto o icono.
+- Colores del panel: marino y blanco para todo, también para lo normal. El color solo avisa: amarillo «contingencia o aviso», naranja «caída, error o bloqueo» (excepción de `brand-guide.md`, apartado 4). Nunca solo con color: siempre con texto o icono.
 - Iconos: solo los glifos de `site/marca/iconos.js`; nunca emojis sueltos ni imágenes externas.
 
 ## Antes de terminar
