@@ -7,15 +7,8 @@
   const REFRESCO_MS = 60 * 1000;
   const $ = s => document.querySelector(s);
 
-  // Iconos de la biblioteca de ZaraMapa (public/assets/iconos.js), rejilla 24 × 24.
-  const ICONOS = {
-    check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
-    warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.4"/>',
-    close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    stop: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
-    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
-  };
+  // Iconos de la biblioteca de la marca (marca/iconos.js, copia de TechECS/zaramapa-marca), rejilla 24 × 24.
+  const ICONOS = window.ZMIcons.G;
   const icono = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[k]}</svg>`;
 
   // Estados: color de la guía + icono + texto (nunca solo color). «peso» decide el color de un tramo con varios estados.
