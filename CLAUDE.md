@@ -6,6 +6,7 @@ Para Claude y para cualquier persona que trabaje en el repositorio. Este reposit
 1. Rama desde `main` con prefijo `feat/`, `fix/`, `style/`, `docs/` o `chore/`.
 2. Commits en Conventional Commits y en español: `tipo(ámbito): descripción`. El título del PR es el del commit principal.
 3. PR contra `main`, fusionado con squash. `main` publica el panel y el Worker, así que **no se fusiona sin que la persona responsable (TechECS, GitHub `aabadmo4`) lo pida o lo confirme tras preguntarle**.
+4. Todos los repositorios de ZaraMapa, también los nuevos, llevan `.github/workflows/borrar-ramas-fusionadas.yml`: al fusionar un PR borra su rama, salvo `main`, `master` y `develop` (aquí tampoco `datos`).
 
 ## Marca
 - La marca vive en `TechECS/zaramapa-marca`: `brand/zaramapa-identidad.png` (qué recursos hay) y `brand/brand-guide.md` (cuándo usar cada uno: función de cada color, combinaciones AA, escalas de estado, iconos por familia y tema de cada entorno). Un cambio de marca se hace allí y llega aquí con un PR automático.

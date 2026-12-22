@@ -19,6 +19,7 @@ La contingencia en sí vive en [TechECS/ZaraMapa](https://github.com/TechECS/Zar
 | `scripts/comprobar.mjs` | Para cada web: DNS (CNAME e IP), petición HTTPS (código, tiempo, cabeceras y `<meta name="zm-plataforma">`). Para cada espejo: si sirve la copia de ZaraMapa o si Netlify lo ha pausado («Site not available», créditos agotados). Lee las IP bloqueadas de [hayahora.futbol](https://hayahora.futbol) |
 | | La web previa está tras Cloudflare Access: sin sesión responde 302 al inicio de sesión de Access y el monitor no sigue la redirección. Cuenta como Normal si Cloudflare responde así (`http.acceso: true`); no comprueba el contenido de detrás |
 | `scripts/reglas.mjs` | Las reglas, sin red. Tests: `node --test scripts/reglas.test.mjs` |
+| `.github/workflows/borrar-ramas-fusionadas.yml` | Al fusionar un PR borra su rama, salvo `main`, `master`, `develop` y `datos` |
 | Rama `datos` | `estado.json` (última comprobación), `historial/AAAA-MM.json` (una entrada por comprobación: `p` producción, `d` pruebas, `v` web previa, `np`/`nd` espejos, `cf` IP bloqueadas), `eventos.json` (solo los cambios). Es un único commit que se reemplaza en cada ejecución: el historial está en los archivos |
 | `site/` + `.github/workflows/pages.yml` | El panel, en GitHub Pages. Es público: de pruebas y web previa (en el panel «Desarrollo» y «Desarrollo (Preview)») no enseña IP ni tipo de acceso; eso se ve en el backoffice (admin.zaramapa.es, Entornos). Lee la rama `datos` de raw.githubusercontent.com (caché de hasta 5 min) y se refresca solo cada minuto |
 

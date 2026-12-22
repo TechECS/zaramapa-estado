@@ -1,0 +1,29 @@
+name: Borrar ramas fusionadas
+
+# Sustituye a «Automatically delete head branches» (desactivada para no perder develop):
+# al fusionar un PR borra su rama, salvo main, master, develop y datos. No toca ramas de forks ni PRs cerrados sin fusionar.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  borrar:
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(fromJSON('["main","master","develop","datos"]'), github.event.pull_request.head.ref)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Borrar la rama del PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RAMA: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/${RAMA}"; then
+            echo "Rama ${RAMA} borrada."
+          else
+            echo "La rama ${RAMA} ya no existe o no se ha podido borrar."
+          fi
