@@ -1,0 +1,104 @@
+{
+  "t": "2026-12-26T18:50:19.592Z",
+  "entornos": {
+    "produccion": {
+      "nombre": "www.zaramapa.es",
+      "estado": "normal",
+      "plataforma": "cloudflare",
+      "dns": {
+        "cname": null,
+        "ips": [
+          "104.21.28.124",
+          "172.67.146.44"
+        ]
+      },
+      "http": {
+        "codigo": 200,
+        "ms": 110,
+        "servidor": "cloudflare",
+        "cfRay": true,
+        "netlifyId": false,
+        "meta": null,
+        "pausado": false
+      },
+      "ipsBloqueadas": []
+    },
+    "pruebas": {
+      "nombre": "zgz.techecs.eu",
+      "estado": "normal",
+      "plataforma": "cloudflare",
+      "dns": {
+        "cname": null,
+        "ips": [
+          "104.21.16.1",
+          "104.21.32.1"
+        ]
+      },
+      "http": {
+        "codigo": 200,
+        "ms": 149,
+        "servidor": "cloudflare",
+        "cfRay": true,
+        "netlifyId": false,
+        "meta": null,
+        "pausado": false
+      },
+      "ipsBloqueadas": []
+    },
+    "previa": {
+      "nombre": "previa.mapa-zaragoza.pages.dev",
+      "estado": "normal",
+      "plataforma": "cloudflare",
+      "dns": {
+        "cname": null,
+        "ips": [
+          "172.66.44.70",
+          "172.66.47.186"
+        ]
+      },
+      "http": {
+        "codigo": 302,
+        "ms": 72,
+        "servidor": "cloudflare",
+        "cfRay": true,
+        "netlifyId": false,
+        "meta": null,
+        "pausado": false,
+        "acceso": true
+      },
+      "ipsBloqueadas": []
+    }
+  },
+  "espejos": {
+    "produccion": {
+      "nombre": "zaramapa.netlify.app",
+      "estado": "ok",
+      "http": {
+        "codigo": 200,
+        "ms": 99,
+        "servidor": "Netlify",
+        "cfRay": false,
+        "netlifyId": true,
+        "meta": "netlify",
+        "pausado": false
+      }
+    },
+    "pruebas": {
+      "nombre": "dev-zaramapa.netlify.app",
+      "estado": "ok",
+      "http": {
+        "codigo": 200,
+        "ms": 99,
+        "servidor": "Netlify",
+        "cfRay": false,
+        "netlifyId": true,
+        "meta": "netlify",
+        "pausado": false
+      }
+    }
+  },
+  "bloqueos": {
+    "total": 0,
+    "cloudflare": 0
+  }
+}

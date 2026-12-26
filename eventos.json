@@ -1,0 +1,136 @@
+[
+ {
+  "t": "2026-12-20T11:27:28.331Z",
+  "entorno": "produccion",
+  "de": null,
+  "a": "normal",
+  "http": 200,
+  "cf": 0
+ },
+ {
+  "t": "2026-12-20T11:27:28.331Z",
+  "entorno": "pruebas",
+  "de": null,
+  "a": "normal",
+  "http": 200,
+  "cf": 0
+ },
+ {
+  "t": "2026-12-20T11:27:28.331Z",
+  "espejo": "produccion",
+  "de": null,
+  "a": "ok",
+  "http": 200
+ },
+ {
+  "t": "2026-12-20T11:27:28.331Z",
+  "espejo": "pruebas",
+  "de": null,
+  "a": "ok",
+  "http": 200
+ },
+ {
+  "t": "2026-12-20T15:10:22.317Z",
+  "entorno": "pruebas",
+  "de": "normal",
+  "a": "contingencia",
+  "http": 200,
+  "cf": 28
+ },
+ {
+  "t": "2026-12-20T17:20:20.855Z",
+  "entorno": "produccion",
+  "de": "normal",
+  "a": "bloqueado",
+  "http": 200,
+  "cf": 266
+ },
+ {
+  "t": "2026-12-20T17:35:25.092Z",
+  "entorno": "produccion",
+  "de": "bloqueado",
+  "a": "contingencia",
+  "http": 200,
+  "cf": 271
+ },
+ {
+  "t": "2026-12-20T19:45:29.746Z",
+  "espejo": "produccion",
+  "de": "ok",
+  "a": "caido",
+  "http": 500
+ },
+ {
+  "t": "2026-12-20T19:50:20.346Z",
+  "espejo": "produccion",
+  "de": "caido",
+  "a": "ok",
+  "http": 200
+ },
+ {
+  "t": "2026-12-20T19:50:20.346Z",
+  "espejo": "pruebas",
+  "de": "ok",
+  "a": "caido",
+  "http": 500
+ },
+ {
+  "t": "2026-12-20T19:55:17.287Z",
+  "espejo": "pruebas",
+  "de": "caido",
+  "a": "ok",
+  "http": 200
+ },
+ {
+  "t": "2026-12-20T23:05:20.910Z",
+  "entorno": "produccion",
+  "de": "contingencia",
+  "a": "normal",
+  "http": 200,
+  "cf": 0
+ },
+ {
+  "t": "2026-12-20T23:05:20.910Z",
+  "entorno": "pruebas",
+  "de": "contingencia",
+  "a": "normal",
+  "http": 200,
+  "cf": 0
+ },
+ {
+  "t": "2026-12-21T00:05:22.535Z",
+  "espejo": "produccion",
+  "de": "ok",
+  "a": "caido",
+  "http": 500
+ },
+ {
+  "t": "2026-12-21T00:05:22.535Z",
+  "espejo": "pruebas",
+  "de": "ok",
+  "a": "caido",
+  "http": 500
+ },
+ {
+  "t": "2026-12-21T00:10:18.423Z",
+  "espejo": "produccion",
+  "de": "caido",
+  "a": "ok",
+  "http": 200
+ },
+ {
+  "t": "2026-12-21T00:10:18.423Z",
+  "espejo": "pruebas",
+  "de": "caido",
+  "a": "ok",
+  "http": 200
+ },
+ {
+  "t": "2026-12-21T05:50:20.320Z",
+  "entorno": "previa",
+  "de": null,
+  "a": "normal",
+  "http": 302,
+  "cf": 0
+ }
+]
